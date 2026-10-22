@@ -1,0 +1,43 @@
+# ===== 依赖 =====
+**/node_modules/
+**/oh_modules/
+.ohpm/
+
+# ===== 构建产物 =====
+**/build/
+**/.hvigor/
+**/.preview/
+**/.test/
+*.hap
+*.hsp
+*.app
+*.abc
+*.cxx/
+**/.cxx/
+
+# ===== IDE / 本地配置 =====
+.idea/
+**/.idea/
+**/.deveco/
+local.properties
+**/local.properties
+.DS_Store
+**/.DS_Store
+*.log
+.history/
+.appanalyzer/
+.clangd
+.clang-tidy
+.clang-format
+
+# ===== 签名与密钥（不要提交） =====
+*.p12
+*.cer
+*.p7b
+*.pem
+*.key
+*.jks
+*.keystore
+*.csr
+signature/
+signing/
