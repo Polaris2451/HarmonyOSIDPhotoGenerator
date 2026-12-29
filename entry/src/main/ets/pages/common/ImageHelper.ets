@@ -29,28 +29,32 @@ export async function pickImage(): Promise<string> {
 export async function loadPixelMap(uri: string, maxSize: number = 0): Promise<LoadedImage> {
   const file = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
   try {
-    const source = image.createImageSource(file.fd);
-    const options: image.DecodingOptions = {
-      desiredPixelFormat: image.PixelMapFormat.RGBA_8888
-    };
-    const sourceInfo = await source.getImageInfo();
-    const longSide = Math.max(sourceInfo.size.width, sourceInfo.size.height);
-    if (maxSize > 0 && longSide > maxSize) {
-      const ratio = maxSize / longSide;
-      options.desiredSize = {
-        width: Math.round(sourceInfo.size.width * ratio),
-        height: Math.round(sourceInfo.size.height * ratio)
+    const source: image.ImageSource = image.createImageSource(file.fd);
+    try {
+      const options: image.DecodingOptions = {
+        desiredPixelFormat: image.PixelMapFormat.RGBA_8888
       };
+      const sourceInfo = await source.getImageInfo();
+      const longSide = Math.max(sourceInfo.size.width, sourceInfo.size.height);
+      if (maxSize > 0 && longSide > maxSize) {
+        const ratio = maxSize / longSide;
+        options.desiredSize = {
+          width: Math.round(sourceInfo.size.width * ratio),
+          height: Math.round(sourceInfo.size.height * ratio)
+        };
+      }
+      const pixelMap = await source.createPixelMap(options);
+      const info = pixelMap.getImageInfoSync();
+      return {
+        pixelMap: pixelMap,
+        width: info.size.width,
+        height: info.size.height,
+        sourceWidth: sourceInfo.size.width,
+        sourceHeight: sourceInfo.size.height
+      };
+    } finally {
+      await source.release();
     }
-    const pixelMap = await source.createPixelMap(options);
-    const info = pixelMap.getImageInfoSync();
-    return {
-      pixelMap: pixelMap,
-      width: info.size.width,
-      height: info.size.height,
-      sourceWidth: sourceInfo.size.width,
-      sourceHeight: sourceInfo.size.height
-    };
   } finally {
     await fileIo.close(file);
   }
